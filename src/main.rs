@@ -2,10 +2,13 @@ mod application;
 mod list;
 
 use list::{List, views::ListView};
-use application::{Message, views::View, views::SettingsView};
+use application::{
+  Message, TodoPane, TodoPaneId, views::View, views::SettingsView
+};
 
 use iced::{self, color, Element, Theme};
 use iced::theme::Palette;
+use iced::widget::pane_grid;
 
 fn main() -> iced::Result {
   iced::application(
@@ -15,8 +18,8 @@ fn main() -> iced::Result {
   ).antialiasing(false).theme(Todo::theme).run()
 }
 
-#[derive(Default)]
 pub struct Todo {
+  pub panes: pane_grid::State<TodoPane>,
   pub selected_list: Option<List>,
   pub lists: Vec<List>,
   pub view: View,
@@ -24,7 +27,20 @@ pub struct Todo {
 
 impl Todo {
   pub fn new() -> Self {
+    let (mut panes, init_pane) = pane_grid::State::new(
+      TodoPane::new(TodoPaneId::MainContent)
+    );
+
+    let (second_pane, _split) = panes.split(
+      pane_grid::Axis::Vertical,
+      init_pane,
+      TodoPane::new(TodoPaneId::Sidebar)
+    ).unwrap();
+
+    panes.swap(init_pane, second_pane);
+    
     Self {
+      panes: panes,
       selected_list: None,
       lists: vec![
         List::new(0, "List 1"),
@@ -50,8 +66,8 @@ impl Todo {
       Message::CloseSettings => {
         self.view = View::List;
       }
-      Message::Foo => {
-        println!("Foo Pressed!");
+      Message::PaneResized(pane_grid::ResizeEvent { split, ratio }) => {
+        self.panes.resize(split, ratio)
       }
     }
   }

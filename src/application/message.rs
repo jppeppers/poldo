@@ -1,3 +1,5 @@
+use iced::widget::pane_grid;
+
 use crate::list::List;
 
 #[derive(Clone)]
@@ -10,6 +12,6 @@ pub enum Message {
   OpenSettings,
   // Close settings modal
   CloseSettings,
-  // Foo (for testing elements)
-  Foo
+  // Resizing the sidebar/main navigation panes
+  PaneResized(pane_grid::ResizeEvent),
 }
