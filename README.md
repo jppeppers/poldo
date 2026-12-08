@@ -1,3 +1,28 @@
-### Poldo
+# Poldo
+
+> [WARNING]
+> This project is still VERY unfinished/barebones. Explore at your own risk.
 
 A WIP side project rust to-do app using [iced.rs](https://iced.rs/). Using this to familiarize myself with both Rust as a language, and the iced framework.
+
+Because the internet needed another todo list.
+
+---
+
+## Roadmap
+
+- Add user settings/preferences for gui
+  - remember window sizing
+  - remember pane split ratio between sidebar and main content
+  - implement settings window allowing users to change:
+    - theme
+    - font
+    - font size
+    - font weight
+- Let users create/edit/delete lists
+- Let users create/edit/delete items in lists
+  - let items nest under other items (subitems)
+  - add due dates to items
+- Add keyboard shortcuts/toggles
+  - allow toggling sidebar
+  - allow switching sidebar from left to right of app
