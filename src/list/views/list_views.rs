@@ -18,28 +18,36 @@ impl ListView {
   pub fn render(app: &Todo) -> Element<'_, Message> {
     let actions_menu = ActionsMenu::render();
 
-    let grid = pane_grid(&app.panes, |_pane, pane_state, _is_maximized| {
-      let view_text =
-        if app.selected_list.is_some() {
-          text(app.selected_list.clone().unwrap().name.clone())
-        } else {
-          text("No Selected List")
-        };
+    match app.panes {
+      Some(ref panes) => {
+        let grid = pane_grid(&panes, |_pane, pane_state, _is_maximized| {
+          let view_text =
+            if app.selected_list.is_some() {
+              text(app.selected_list.clone().unwrap().name.clone())
+            } else {
+              text("No Selected List")
+            };
 
-      let view: Column<'_, Message> = column![view_text];
-      
-      pane_grid::Content::new(match pane_state.id {
-        TodoPaneId::Sidebar => NavMenu::render(app),
-        TodoPaneId::MainContent => {
-          container( view)
-        }
-      })
-    }).on_resize(10, Message::PaneResized);
+          let view: Column<'_, Message> = column![view_text];
+          
+          pane_grid::Content::new(match pane_state.id {
+            TodoPaneId::Sidebar => NavMenu::render(app),
+            TodoPaneId::MainContent => {
+              container( view)
+            }
+          })
+        }).on_resize(10, Message::PaneResized);
 
-    column![
-      actions_menu,
-      grid
-    ].into()
+        column![
+          actions_menu,
+          grid
+        ].into()
+      }
+
+      _ => {
+        text("Something went wrong...").into()
+      }
+    }
   }
 }
 

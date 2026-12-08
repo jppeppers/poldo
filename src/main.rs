@@ -29,7 +29,7 @@ pub struct Todo {
   pub settings_window: Option<window::Id>,
   pub new_list_window: Option<window::Id>,
   pub selected_list:   Option<List>,
-  pub lists:           Option<Vec<List>>,
+  pub lists:           Vec<List>,
   pub view:            View,
 }
 
@@ -56,11 +56,11 @@ impl Todo {
 
     app.main_window = Some(main_window);
     app.panes =       Some(panes);
-    app.lists =       Some(vec![
+    app.lists =       vec![
       List::new(0, "List 1"),
       List::new(1, "List 2"),
       List::new(2, "List 3"),
-    ]);
+    ];
     
     (app, open_main_window.discard())
   }
@@ -85,15 +85,17 @@ impl Todo {
         Task::none()
       }
       Message::PaneResized(pane_grid::ResizeEvent { split, ratio }) => {
-        app.panes.resize(split, ratio);
+        match app.panes.as_mut() {
+          Some(panes) => { panes.resize(split, ratio) }
+          _ => { println!("placeholder error") }
+        }
+
         Task::none()
       }
       Message::WindowCloseRequest(_id) => {
         Task::none()
       }
       Message::WindowCloseEvent(id) => {
-        println!("HERE");
-
         if id == app.main_window.unwrap() {
           Task::batch([
             window::close::<Message>(id),
@@ -136,8 +138,6 @@ impl Todo {
   pub fn new_main_window() -> (window::Id, Task<window::Id>) {
     let win_settings = window::Settings::default();
 
-    // win_settings.exit_on_close_request = false;
-
     window::open(win_settings)
   }
 
@@ -166,7 +166,7 @@ impl Default for Todo {
       settings_window: None,
       new_list_window: None,
       selected_list:   None,
-      lists:           None,
+      lists:           vec![],
       view:            View::List
     }
   }
