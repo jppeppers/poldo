@@ -1,7 +1,7 @@
 use crate::list::views::list_views::NewListView;
 use crate::list::{List, views::ListView};
 use crate::application::{
-  Message, TodoPane, TodoPaneId, views::View, views::SettingsView
+  Message, TodoPane, TodoPaneId, views::SettingsView
 };
 
 use iced::{self, Element, Task, Theme};
@@ -16,7 +16,6 @@ pub struct Todo {
   pub new_list_window: Option<window::Id>,
   pub selected_list:   Option<List>,
   pub lists:           Vec<List>,
-  pub view:            View,
 }
 
 impl Todo {
@@ -31,7 +30,7 @@ impl Todo {
     );
 
     // Split the sidebar pane off from the main content
-    let (second_pane, _split) = panes.split(
+    let (second_pane, split) = panes.split(
       pane_grid::Axis::Vertical,
       init_pane,
       TodoPane::new(TodoPaneId::Sidebar)
@@ -39,6 +38,7 @@ impl Todo {
 
     // Swap panes so the sidebar is displayed on the left
     panes.swap(init_pane, second_pane);
+    panes.resize(split, 0.25);
 
     app.main_window = Some(main_window);
     app.panes =       Some(panes);
@@ -80,7 +80,6 @@ impl Todo {
       }
 
       Message::SetSelectedList(list) => {
-        app.view = View::List;
         app.selected_list = Some(list);
         Task::none()
       }
@@ -270,6 +269,17 @@ impl Todo {
 
     String::from("Error: unrecognized window")
   }
+
+  pub fn settings() -> iced::Settings {
+    let mut settings = iced::Settings::default();
+
+    settings.default_font = iced::Font::with_name("MonaspiceRn Nerd Font");
+    settings.default_text_size = iced::Pixels(14.0);
+    settings.antialiasing = false;
+    settings.vsync = false;
+
+    settings
+  }
 }
 
 impl Default for Todo {
@@ -281,7 +291,6 @@ impl Default for Todo {
       new_list_window: None,
       selected_list:   None,
       lists:           vec![],
-      view:            View::List
     }
   }
 }

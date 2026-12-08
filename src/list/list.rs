@@ -1,4 +1,4 @@
-use crate::list::item::Item;
+use crate::list::Item;
 
 #[derive(Clone, Default, Debug)]
 pub struct List {
@@ -12,7 +12,11 @@ impl List {
     Self {
       id: id,
       name: String::from(name),
-      items: None
+      items: Some(
+        vec![
+          Item::new(id, String::from("Foo"))
+        ]
+      )
     }
   }
 }

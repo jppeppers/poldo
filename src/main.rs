@@ -12,9 +12,9 @@ fn main() -> iced::Result {
     Todo::update,
     Todo::view,
   )
+  .settings(Todo::settings())
   .subscription(Todo::subscription)
-  .title(Todo::window_title)
-  .antialiasing(false)
   .theme(Todo::theme)
+  .title(Todo::window_title)
   .run()
 }

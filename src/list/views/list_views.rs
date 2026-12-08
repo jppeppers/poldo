@@ -8,8 +8,8 @@ use crate::application::{Message, TodoPaneId};
 use crate::application::views::{ActionsMenu, NavMenu};
 
 // External
-use iced::widget::{Column, column, container, pane_grid, row, text};
-use iced::{Element, Length::Fill};
+use iced::widget::{Column, column, container, pane_grid, text};
+use iced::{Element};
 
 #[derive(Default)]
 pub struct ListView {}
