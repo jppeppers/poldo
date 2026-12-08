@@ -14,4 +14,8 @@ pub enum Message {
   CloseSettings,
   // Resizing the sidebar/main navigation panes
   PaneResized(pane_grid::ResizeEvent),
+  // Window close requested
+  WindowCloseRequest(iced::window::Id),
+  // Window closed
+  WindowCloseEvent(iced::window::Id),
 }

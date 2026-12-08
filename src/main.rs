@@ -6,73 +6,107 @@ use application::{
   Message, TodoPane, TodoPaneId, views::View, views::SettingsView
 };
 
-use iced::{self, color, Element, Theme};
+use iced::{self, color, Element, Task, Theme};
 use iced::theme::Palette;
 use iced::widget::pane_grid;
+use iced::window;
 
 fn main() -> iced::Result {
-  iced::application(
-    Todo::new,
+  iced::daemon(
+    Todo::boot,
     Todo::update,
     Todo::view,
-  ).antialiasing(false).theme(Todo::theme).run()
+  )
+  .subscription(Todo::subscription)
+  .antialiasing(false)
+  .theme(Todo::theme)
+  .run()
 }
 
 pub struct Todo {
-  pub panes: pane_grid::State<TodoPane>,
-  pub selected_list: Option<List>,
-  pub lists: Vec<List>,
-  pub view: View,
+  pub panes:           Option<pane_grid::State<TodoPane>>,
+  pub main_window:     Option<window::Id>,
+  pub settings_window: Option<window::Id>,
+  pub new_list_window: Option<window::Id>,
+  pub selected_list:   Option<List>,
+  pub lists:           Option<Vec<List>>,
+  pub view:            View,
 }
 
 impl Todo {
-  pub fn new() -> Self {
+  pub fn boot() -> (Self, Task<Message>) {
+    let mut app: Todo = Self::default();
+
+    let (main_window, open_main_window) = Self::new_main_window();
+
+    // Create pane grid for displaying content, starting with the main content
     let (mut panes, init_pane) = pane_grid::State::new(
       TodoPane::new(TodoPaneId::MainContent)
     );
 
+    // Split the sidebar pane off from the main content
     let (second_pane, _split) = panes.split(
       pane_grid::Axis::Vertical,
       init_pane,
       TodoPane::new(TodoPaneId::Sidebar)
     ).unwrap();
 
+    // Swap panes so the sidebar is displayed on the left
     panes.swap(init_pane, second_pane);
+
+    app.main_window = Some(main_window);
+    app.panes =       Some(panes);
+    app.lists =       Some(vec![
+      List::new(0, "List 1"),
+      List::new(1, "List 2"),
+      List::new(2, "List 3"),
+    ]);
     
-    Self {
-      panes: panes,
-      selected_list: None,
-      lists: vec![
-        List::new(0, "List 1"),
-        List::new(1, "List 2"),
-        List::new(2, "List 3"),
-      ],
-      view: View::List,
-    }
+    (app, open_main_window.discard())
   }
 
-  pub fn update(&mut self, message: Message) {
+  pub fn update(app: &mut Self, message: Message) -> Task<Message> {
     match message {
       Message::OpenNewListForm => {
-        println!("Open New Form!")
+        println!("Open New Form!");
+        Task::none()
       }
       Message::SetSelectedList(list) => {
-        self.view = View::List;
-        self.selected_list = Some(list)
+        app.view = View::List;
+        app.selected_list = Some(list);
+        Task::none()
       }
       Message::OpenSettings => {
-        self.view = View::Settings
+        app.view = View::Settings;
+        Task::none()
       }
       Message::CloseSettings => {
-        self.view = View::List;
+        app.view = View::List;
+        Task::none()
       }
       Message::PaneResized(pane_grid::ResizeEvent { split, ratio }) => {
-        self.panes.resize(split, ratio)
+        app.panes.resize(split, ratio);
+        Task::none()
+      }
+      Message::WindowCloseRequest(_id) => {
+        Task::none()
+      }
+      Message::WindowCloseEvent(id) => {
+        println!("HERE");
+
+        if id == app.main_window.unwrap() {
+          Task::batch([
+            window::close::<Message>(id),
+            iced::exit()
+          ])
+        } else {
+          window::close::<Message>(id)
+        }
       }
     }
   }
 
-  pub fn view(&self) -> Element<'_, Message> {
+  pub fn view(&self, _window_id: iced::window::Id) -> Element<'_, Message> {
     match self.view {
       View::List => {
         ListView::render(self)
@@ -87,7 +121,27 @@ impl Todo {
     }
   }
 
-  pub fn theme(&self) -> Theme {
+  pub fn subscription(&self) -> iced::Subscription<Message> {
+    iced::Subscription::batch([
+      window::close_requests().map(
+        |id| Message::WindowCloseRequest(id)
+      ),
+
+      window::close_events().map(
+        |id| Message::WindowCloseEvent(id)
+      )
+    ])
+  }
+
+  pub fn new_main_window() -> (window::Id, Task<window::Id>) {
+    let win_settings = window::Settings::default();
+
+    // win_settings.exit_on_close_request = false;
+
+    window::open(win_settings)
+  }
+
+  pub fn theme(&self, _window_id: iced::window::Id) -> Theme {
     Theme::GruvboxDark
     // Theme::custom("Panda", Self::panda_palette())
   }
@@ -100,6 +154,20 @@ impl Todo {
       success:    color!(0x19F9D8),
       warning:    color!(0xFFB86C),
       danger:     color!(0xFF2C6D),
+    }
+  }
+}
+
+impl Default for Todo {
+  fn default() -> Todo {
+    Todo {
+      panes:           None,
+      main_window:     None,
+      settings_window: None,
+      new_list_window: None,
+      selected_list:   None,
+      lists:           None,
+      view:            View::List
     }
   }
 }
