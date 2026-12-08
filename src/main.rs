@@ -13,6 +13,7 @@ fn main() -> iced::Result {
     Todo::view,
   )
   .subscription(Todo::subscription)
+  .title(Todo::window_title)
   .antialiasing(false)
   .theme(Todo::theme)
   .run()

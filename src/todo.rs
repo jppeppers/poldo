@@ -73,6 +73,9 @@ impl Todo {
               window::Settings::default();
 
             settings_win_settings.exit_on_close_request = false;
+            settings_win_settings.size = iced::Size { 
+              width: 300.0, height: 150.0 
+            };
 
             let (settings_window_id, open_settings_window) =
               window::open(settings_win_settings);
@@ -155,7 +158,7 @@ impl Todo {
     ])
   }
 
-  pub fn new_main_window() -> (window::Id, Task<window::Id>) {
+  fn new_main_window() -> (window::Id, Task<window::Id>) {
     let win_settings = window::Settings::default();
 
     window::open(win_settings)
@@ -176,6 +179,30 @@ impl Todo {
   //     danger:     color!(0xFF2C6D),
   //   }
   // }
+
+  pub fn window_title(app: &Self, window_id: window::Id) -> String {
+    match app.main_window {
+      Some(id) => {
+        if id == window_id {
+          return String::from("Poldo")
+        }
+      }
+
+      _ => {}
+    }
+
+    match app.settings_window {
+      Some(id) => {
+        if id == window_id {
+          return String::from("Poldo Settings")
+        }
+      }
+
+      _ => {}
+    }
+
+    String::from("Error: unrecognized window")
+  }
 }
 
 impl Default for Todo {
