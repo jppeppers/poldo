@@ -1,12 +1,13 @@
+use crate::list::views::list_views::NewListView;
 use crate::list::{List, views::ListView};
 use crate::application::{
   Message, TodoPane, TodoPaneId, views::View, views::SettingsView
 };
 
-use iced::{self, color, Element, Task, Theme};
+use iced::{self, Element, Task, Theme};
 // use iced::theme::Palette;
 use iced::widget::{pane_grid, text};
-use iced::window::{self, close, settings};
+use iced::window::{self};
 
 pub struct Todo {
   pub panes:           Option<pane_grid::State<TodoPane>>,
@@ -53,14 +54,37 @@ impl Todo {
   pub fn update(app: &mut Self, message: Message) -> Task<Message> {
     match message {
       Message::OpenNewListForm => {
-        println!("Open New Form!");
-        Task::none()
+        match app.new_list_window {
+          Some(id) => { 
+            let focus_task = window::gain_focus::<window::Id>(id);
+            focus_task.discard()
+          }
+
+          None => {
+            let mut new_list_win_settings = 
+              window::Settings::default();
+
+            new_list_win_settings.exit_on_close_request = false;
+            new_list_win_settings.size = iced::Size { 
+              width: 300.0, height: 150.0
+            };
+
+            let (new_list_window_id, open_new_list_window) =
+              window::open(new_list_win_settings);
+
+            app.new_list_window = Some(new_list_window_id);
+
+            open_new_list_window.discard()
+          }
+        }
       }
+
       Message::SetSelectedList(list) => {
         app.view = View::List;
         app.selected_list = Some(list);
         Task::none()
       }
+
       Message::OpenSettings => {
         match app.settings_window {
           Some(id) => { 
@@ -86,10 +110,7 @@ impl Todo {
           }
         }
       }
-      Message::CloseSettings => {
-        app.view = View::List;
-        Task::none()
-      }
+
       Message::PaneResized(pane_grid::ResizeEvent { split, ratio }) => {
         match app.panes.as_mut() {
           Some(panes) => { panes.resize(split, ratio) }
@@ -98,17 +119,43 @@ impl Todo {
 
         Task::none()
       }
+
       Message::WindowCloseRequest(id) => {
-        if id == app.settings_window.unwrap() {
-          let close_task = window::close::<window::Id>(id);
+        match app.settings_window {
+          Some(settings_win_id) => {
+            if id == settings_win_id {
+              let close_task = window::close::<window::Id>(
+                settings_win_id
+              );
 
-          app.settings_window = None;
+              app.settings_window = None;
 
-          close_task.discard()
-        } else {
-          Task::none()
+              return close_task.discard()
+            }
+          }
+
+          _ => {}
         }
+
+        match app.new_list_window {
+          Some(new_list_win_id) => {
+            if id == new_list_win_id {
+              let close_task = window::close::<window::Id>(
+                new_list_win_id
+              );
+
+              app.new_list_window = None;
+
+              return close_task.discard()
+            }
+          }
+
+          _ => {}
+        }
+
+        Task::none()
       }
+
       Message::WindowCloseEvent(id) => {
         if id == app.main_window.unwrap() {
           Task::batch([
@@ -137,6 +184,16 @@ impl Todo {
       Some(id) => {
         if id == window_id {
           return SettingsView::render(app)
+        }
+      }
+
+      _ => {}
+    }
+
+    match app.new_list_window {
+      Some(id) => {
+        if id == window_id {
+          return NewListView::render(app)
         }
       }
 
@@ -194,7 +251,17 @@ impl Todo {
     match app.settings_window {
       Some(id) => {
         if id == window_id {
-          return String::from("Poldo Settings")
+          return String::from("Poldo - Settings")
+        }
+      }
+
+      _ => {}
+    }
+
+    match app.new_list_window {
+      Some(id) => {
+        if id == window_id {
+          return String::from("Poldo - New List")
         }
       }
 

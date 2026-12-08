@@ -4,14 +4,12 @@ use crate::list::List;
 
 #[derive(Clone)]
 pub enum Message {
-  // Open the "New List" form
+  // Open the new list form window
   OpenNewListForm,
   // Set selected list
   SetSelectedList(List),
-  // Open settings modal
+  // Open settings window
   OpenSettings,
-  // Close settings modal
-  CloseSettings,
   // Resizing the sidebar/main navigation panes
   PaneResized(pane_grid::ResizeEvent),
   // Window close requested
