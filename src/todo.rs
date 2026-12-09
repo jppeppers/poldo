@@ -1,14 +1,17 @@
-use crate::list::views::list_views::NewListView;
-use crate::list::{List, views::ListView};
-use crate::application::{
-  Message, TodoPane, TodoPaneId, views::SettingsView
-};
+use crate::views::NewListView;
+use crate::list::List;
+use crate::views::ListView;
+
+use crate::message::Message;
+use crate::todo_pane::{TodoPane, TodoPaneId};
+use crate::views::SettingsView;
 
 use iced::{self, Element, Task, Theme};
 // use iced::theme::Palette;
 use iced::widget::{pane_grid, text};
 use iced::window::{self};
 
+#[derive(Default)]
 pub struct Todo {
   pub panes:           Option<pane_grid::State<TodoPane>>,
   pub main_window:     Option<window::Id>,
@@ -61,13 +64,12 @@ impl Todo {
           }
 
           None => {
-            let mut new_list_win_settings = 
-              window::Settings::default();
-
-            new_list_win_settings.exit_on_close_request = false;
-            new_list_win_settings.size = iced::Size { 
-              width: 300.0, height: 150.0
-            };
+            let new_list_win_settings = 
+              window::Settings {
+                exit_on_close_request: false,
+                size: iced::Size { width: 300.0, height: 150.0 },
+                ..Default::default()
+              };
 
             let (new_list_window_id, open_new_list_window) =
               window::open(new_list_win_settings);
@@ -92,13 +94,12 @@ impl Todo {
           }
 
           None => {
-            let mut settings_win_settings = 
-              window::Settings::default();
-
-            settings_win_settings.exit_on_close_request = false;
-            settings_win_settings.size = iced::Size { 
-              width: 300.0, height: 150.0 
-            };
+            let settings_win_settings = 
+              window::Settings {
+                exit_on_close_request: false,
+                size: iced::Size { width: 300.0, height: 150.0 },
+                ..Default::default()
+              };
 
             let (settings_window_id, open_settings_window) =
               window::open(settings_win_settings);
@@ -120,37 +121,25 @@ impl Todo {
       }
 
       Message::WindowCloseRequest(id) => {
-        match app.settings_window {
-          Some(settings_win_id) => {
-            if id == settings_win_id {
-              let close_task = window::close::<window::Id>(
-                settings_win_id
-              );
+        if let Some(settings_win_id) = app.settings_window
+          && id == settings_win_id {
+            let close_task = window::close::<window::Id>(
+              settings_win_id
+            );
 
-              app.settings_window = None;
-
-              return close_task.discard()
-            }
+            app.settings_window = None;
+            return close_task.discard()
           }
 
-          _ => {}
-        }
+        if let Some(new_list_win_id) = app.new_list_window
+          && id == new_list_win_id {
+            let close_task = window::close::<window::Id>(
+              new_list_win_id
+            );
 
-        match app.new_list_window {
-          Some(new_list_win_id) => {
-            if id == new_list_win_id {
-              let close_task = window::close::<window::Id>(
-                new_list_win_id
-              );
-
-              app.new_list_window = None;
-
-              return close_task.discard()
-            }
+            app.new_list_window = None;
+            return close_task.discard()
           }
-
-          _ => {}
-        }
 
         Task::none()
       }
@@ -169,48 +158,29 @@ impl Todo {
   }
 
   pub fn view(app: &Self, window_id: iced::window::Id) -> Element<'_, Message> {
-    match app.main_window {
-      Some(id) => {
-        if id == window_id {
-          return ListView::render(app)
-        }
+    if let Some(id) = app.main_window
+      && id == window_id {
+        return ListView::render(app)
       }
 
-      _ => {}
-    }
-
-    match app.settings_window {
-      Some(id) => {
-        if id == window_id {
-          return SettingsView::render(app)
-        }
+    if let Some(id) = app.settings_window
+      && id == window_id {
+        return SettingsView::render(app)
       }
 
-      _ => {}
-    }
-
-    match app.new_list_window {
-      Some(id) => {
-        if id == window_id {
-          return NewListView::render(app)
-        }
+    if let Some(id) = app.new_list_window
+      && id == window_id {
+        return NewListView::render(app)
       }
-
-      _ => {}
-    }
 
     text("Something went wrong... :(").into()
   }
 
   pub fn subscription(&self) -> iced::Subscription<Message> {
     iced::Subscription::batch([
-      window::close_requests().map(
-        |id| Message::WindowCloseRequest(id)
-      ),
+      window::close_requests().map(Message::WindowCloseRequest),
 
-      window::close_events().map(
-        |id| Message::WindowCloseEvent(id)
-      )
+      window::close_events().map(Message::WindowCloseEvent)
     ])
   }
 
@@ -237,60 +207,31 @@ impl Todo {
   // }
 
   pub fn window_title(app: &Self, window_id: window::Id) -> String {
-    match app.main_window {
-      Some(id) => {
-        if id == window_id {
-          return String::from("Poldo")
-        }
+    if let Some(id) = app.main_window
+      && id == window_id {
+        return String::from("Poldo")
       }
 
-      _ => {}
-    }
-
-    match app.settings_window {
-      Some(id) => {
-        if id == window_id {
-          return String::from("Poldo - Settings")
-        }
+    if let Some(id) = app.settings_window
+      && id == window_id {
+        return String::from("Poldo - Settings")
       }
 
-      _ => {}
-    }
-
-    match app.new_list_window {
-      Some(id) => {
-        if id == window_id {
-          return String::from("Poldo - New List")
-        }
+    if let Some(id) = app.new_list_window
+      && id == window_id {
+        return String::from("Poldo - New List")
       }
-
-      _ => {}
-    }
 
     String::from("Error: unrecognized window")
   }
 
   pub fn settings() -> iced::Settings {
-    let mut settings = iced::Settings::default();
-
-    settings.default_font = iced::Font::with_name("MonaspiceRn Nerd Font");
-    settings.default_text_size = iced::Pixels(14.0);
-    settings.antialiasing = false;
-    settings.vsync = false;
-
-    settings
-  }
-}
-
-impl Default for Todo {
-  fn default() -> Todo {
-    Todo {
-      panes:           None,
-      main_window:     None,
-      settings_window: None,
-      new_list_window: None,
-      selected_list:   None,
-      lists:           vec![],
+    iced::Settings {
+      default_font: iced::Font::with_name("MonaspiceRn Nerd Font"),
+      default_text_size: iced::Pixels(14.0),
+      antialiasing: false,
+      vsync: false,
+      ..Default::default()
     }
   }
 }
