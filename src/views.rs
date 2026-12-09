@@ -1,7 +1,6 @@
 use crate::Todo;
 use crate::todo_pane::TodoPaneId;
-
-use crate::message::Message;
+use crate::todo::Message;
 
 // External
 use iced::{self, Element, Padding};
@@ -113,7 +112,15 @@ pub struct SettingsView {}
 
 impl SettingsView {
   pub fn render(_app: &Todo) -> Element<'_, Message> {
-    text("Tehe Settings").into()
+    row([
+      column([
+        text("settings tabs").into()
+      ]).width(200).into(),
+
+      column([
+        text("settings form").into()
+      ]).width(600).into()
+    ]).into()
   }
 }
 

@@ -2,7 +2,6 @@ use crate::views::NewListView;
 use crate::list::List;
 use crate::views::ListView;
 
-use crate::message::Message;
 use crate::todo_pane::{TodoPane, TodoPaneId};
 use crate::views::SettingsView;
 
@@ -97,7 +96,7 @@ impl Todo {
             let settings_win_settings = 
               window::Settings {
                 exit_on_close_request: false,
-                size: iced::Size { width: 300.0, height: 150.0 },
+                size: iced::Size { width: 800.0, height: 400.0 },
                 ..Default::default()
               };
 
@@ -234,4 +233,20 @@ impl Todo {
       ..Default::default()
     }
   }
+}
+
+#[derive(Clone)]
+pub enum Message {
+  // Open the new list form window
+  OpenNewListForm,
+  // Set selected list
+  SetSelectedList(List),
+  // Open settings window
+  OpenSettings,
+  // Resizing the sidebar/main navigation panes
+  PaneResized(pane_grid::ResizeEvent),
+  // Window close requested
+  WindowCloseRequest(window::Id),
+  // Window closed
+  WindowCloseEvent(window::Id),
 }

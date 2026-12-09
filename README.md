@@ -26,3 +26,5 @@ Because the internet needed another todo list.
 - Add keyboard shortcuts/toggles
   - allow toggling sidebar
   - allow switching sidebar from left to right of app
+- User managed cloud backups (Google Drive, Dropbox, AWS, etc...)
+- Possibly a mobile app
