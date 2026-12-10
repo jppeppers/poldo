@@ -27,14 +27,14 @@ impl Preferences {
       && let Ok(preference_string) = fs::read_to_string(&path) 
       && let Ok(obj) = 
         serde_json::from_str::<Self>(&preference_string) {
-          return obj
+          obj
+        } else {
+          let preferences = Preferences::default();
+          
+          Self::write_preferences(&preferences);
+
+          preferences
         }
-
-    let preferences = Preferences::default();
-    
-    Self::write_preferences(&preferences);
-
-    preferences
   }
 
   pub fn write_preferences(preferences: &Preferences) {

@@ -49,6 +49,7 @@ impl Todo {
     panes.swap(init_pane, second_pane);
     panes.resize(split, preferences.split_ratio);
 
+    app.preferences = preferences;
     app.main_window = Some(main_window);
     app.panes =       Some(panes);
     app.lists =       vec![
