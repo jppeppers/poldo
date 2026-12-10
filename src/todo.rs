@@ -4,7 +4,7 @@ use crate::views::NewListView;
 use crate::list::List;
 use crate::views::ListView;
 
-use crate::preferences::{self, Preferences};
+use crate::preferences::Preferences;
 use crate::todo_pane::{TodoPane, TodoPaneId};
 use crate::views::SettingsView;
 
@@ -266,7 +266,7 @@ impl Todo {
         let dir_created = fs::create_dir(&path);
 
         match dir_created {
-          Ok(_) => { return }
+          Ok(_) => {}
           Err(err) => { 
             println!(
               "An error occurred while trying to create a config directory: {}",

@@ -23,14 +23,12 @@ impl Preferences {
     let path = Self::preferences_path();
 
     if let Ok(bool) = fs::exists(&path)
-      && bool {
-        if let Ok(preference_string) = fs::read_to_string(&path) {
-          if let Ok(obj) = 
-            serde_json::from_str::<Self>(&preference_string) {
-              return obj
-          }
+      && bool 
+      && let Ok(preference_string) = fs::read_to_string(&path) 
+      && let Ok(obj) = 
+        serde_json::from_str::<Self>(&preference_string) {
+          return obj
         }
-      }
 
     let preferences = Preferences::default();
     
