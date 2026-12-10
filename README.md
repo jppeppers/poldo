@@ -12,8 +12,8 @@ Because the internet needed another todo list.
 ## Roadmap
 
 - Add user settings/preferences for gui
-  - remember window sizing
-  - remember pane split ratio between sidebar and main content
+  - ~~remember window sizing~~
+  - ~~remember pane split ratio between sidebar and main content~~
   - implement settings window allowing users to change:
     - theme
     - font

@@ -1,4 +1,3 @@
-use std::arch::x86_64::_mm_maskz_fixupimm_pd;
 use std::fs;
 
 use crate::views::NewListView;
