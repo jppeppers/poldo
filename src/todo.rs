@@ -166,7 +166,7 @@ impl Todo {
         }
       }
 
-      Message::WindowResized((win_id, size)) => {
+      Message::WindowResized(win_id, size) => {
         if let Some(id) = app.main_window &&
           id == win_id {
             let maximized_window_task = 
@@ -190,6 +190,19 @@ impl Todo {
 
         Task::none()
       }
+
+      Message::WindowMoved(win_id, point) => {
+        if let Some(id) = app.main_window
+          && id == win_id {
+            app.preferences.point_x = point.x;
+            app.preferences.point_y = point.y;
+            Preferences::write_preferences(&app.preferences);
+          }
+
+        Task::none()
+      }
+
+      Message::WindowEmpty => { Task::none() }
     }
   }
 
@@ -214,12 +227,22 @@ impl Todo {
 
   pub fn subscription(&self) -> iced::Subscription<Message> {
     iced::Subscription::batch([
-      window::close_requests().map(Message::WindowCloseRequest),
-
-      window::close_events().map(Message::WindowCloseEvent),
-
-      window::resize_events().map(Message::WindowResized)
+      window::events().map(Self::resolve_event),
     ])
+  }
+
+  pub fn resolve_event(
+    (win_id, event): (window::Id, window::Event)
+  ) -> Message {
+    match event {
+      window::Event::CloseRequested => Message::WindowCloseRequest(win_id),
+      window::Event::Closed => Message::WindowCloseEvent(win_id),
+      window::Event::Resized(size) => 
+        Message::WindowResized(win_id, size),
+      window::Event::Moved(point) => Message::WindowMoved(win_id, point),
+
+      _ => {Message::WindowEmpty}
+    }
   }
 
   fn new_main_window(
@@ -233,6 +256,9 @@ impl Todo {
     let win_settings = window::Settings {
       size,
       maximized: preferences.maximized,
+      position: window::Position::Specific(
+        iced::Point{x: preferences.point_x, y: preferences.point_y}
+      ),
       ..Default::default()
     };
 
@@ -309,7 +335,11 @@ pub enum Message {
   // Window closed
   WindowCloseEvent(window::Id),
   // Window resized
-  WindowResized((window::Id, iced::Size)),
+  WindowResized(window::Id, iced::Size),
   // Window maximized
-  WindowMaximized(bool)
+  WindowMaximized(bool),
+  // Window moved
+  WindowMoved(window::Id, iced::Point),
+  // Used to catch unmatched window events
+  WindowEmpty
 }

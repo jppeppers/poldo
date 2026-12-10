@@ -16,6 +16,8 @@ pub struct Preferences {
   pub width: f32,
   pub height: f32,
   pub split_ratio: f32,
+  pub point_x: f32,
+  pub point_y: f32,
 }
 
 impl Preferences {
@@ -65,6 +67,8 @@ impl Default for Preferences {
       width:       800.0,
       height:      800.0,
       split_ratio: 0.25,
+      point_x:     0.0,
+      point_y:     0.0,
     }
   }
 }
