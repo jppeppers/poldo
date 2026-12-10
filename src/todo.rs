@@ -1,7 +1,10 @@
+use std::fs;
+
 use crate::views::NewListView;
 use crate::list::List;
 use crate::views::ListView;
 
+use crate::preferences::{self, Preferences};
 use crate::todo_pane::{TodoPane, TodoPaneId};
 use crate::views::SettingsView;
 
@@ -12,19 +15,23 @@ use iced::window::{self};
 
 #[derive(Default)]
 pub struct Todo {
-  pub panes:           Option<pane_grid::State<TodoPane>>,
-  pub main_window:     Option<window::Id>,
-  pub settings_window: Option<window::Id>,
-  pub new_list_window: Option<window::Id>,
-  pub selected_list:   Option<List>,
   pub lists:           Vec<List>,
+  pub main_window:     Option<window::Id>,
+  pub new_list_window: Option<window::Id>,
+  pub panes:           Option<pane_grid::State<TodoPane>>,
+  pub preferences:     Preferences,
+  pub selected_list:   Option<List>,
+  pub settings_window: Option<window::Id>,
 }
 
 impl Todo {
   pub fn boot() -> (Self, Task<Message>) {
     let mut app: Todo = Self::default();
 
-    let (main_window, open_main_window) = Self::new_main_window();
+    let preferences = Preferences::read_or_create_preferences();
+
+    let (main_window, open_main_window) = 
+      Self::new_main_window(&preferences);
 
     // Create pane grid for displaying content, starting with the main content
     let (mut panes, init_pane) = pane_grid::State::new(
@@ -40,7 +47,7 @@ impl Todo {
 
     // Swap panes so the sidebar is displayed on the left
     panes.swap(init_pane, second_pane);
-    panes.resize(split, 0.25);
+    panes.resize(split, preferences.split_ratio);
 
     app.main_window = Some(main_window);
     app.panes =       Some(panes);
@@ -112,7 +119,11 @@ impl Todo {
 
       Message::PaneResized(pane_grid::ResizeEvent { split, ratio }) => {
         match app.panes.as_mut() {
-          Some(panes) => { panes.resize(split, ratio) }
+          Some(panes) => {
+            panes.resize(split, ratio);
+            app.preferences.split_ratio = ratio;
+            Preferences::write_preferences(&app.preferences);
+          }
           _ => { println!("placeholder error") }
         }
 
@@ -153,6 +164,17 @@ impl Todo {
           window::close::<Message>(id)
         }
       }
+
+      Message::WindowResized((win_id, size)) => {
+        if let Some(id) = app.main_window &&
+          id == win_id {
+            app.preferences.width  = size.width;
+            app.preferences.height = size.height;
+            Preferences::write_preferences(&app.preferences);
+          }
+
+        Task::none()
+      }
     }
   }
 
@@ -179,31 +201,33 @@ impl Todo {
     iced::Subscription::batch([
       window::close_requests().map(Message::WindowCloseRequest),
 
-      window::close_events().map(Message::WindowCloseEvent)
+      window::close_events().map(Message::WindowCloseEvent),
+
+      window::resize_events().map(Message::WindowResized)
     ])
   }
 
-  fn new_main_window() -> (window::Id, Task<window::Id>) {
-    let win_settings = window::Settings::default();
+  fn new_main_window(
+    preferences: &Preferences
+  ) -> (window::Id, Task<window::Id>) {
+    let size = iced::Size {
+      width: preferences.width,
+      height: preferences.height
+    };
+
+    let win_settings = window::Settings {
+      size,
+      ..Default::default()
+    };
+
+    println!("{:?}", win_settings);
 
     window::open(win_settings)
   }
 
   pub fn theme(&self, _window_id: iced::window::Id) -> Theme {
     Theme::GruvboxDark
-    // Theme::custom("Panda", Self::panda_palette())
   }
-
-  // pub fn panda_palette() -> Palette {
-  //   Palette {
-  //     background: color!(0x242526),
-  //     text:       color!(0xE6E6E6),
-  //     primary:    color!(0x45A9F9),
-  //     success:    color!(0x19F9D8),
-  //     warning:    color!(0xFFB86C),
-  //     danger:     color!(0xFF2C6D),
-  //   }
-  // }
 
   pub fn window_title(app: &Self, window_id: window::Id) -> String {
     if let Some(id) = app.main_window
@@ -233,6 +257,25 @@ impl Todo {
       ..Default::default()
     }
   }
+
+  pub fn persist_config_directory() {
+    let path = String::from("./.poldo/");
+
+    if let Ok(bool) = fs::exists(&path) 
+      && !bool {
+        let dir_created = fs::create_dir(&path);
+
+        match dir_created {
+          Ok(_) => { return }
+          Err(err) => { 
+            println!(
+              "An error occurred while trying to create a config directory: {}",
+              err
+            ) 
+          }
+        }
+      }
+  }
 }
 
 #[derive(Clone)]
@@ -249,4 +292,6 @@ pub enum Message {
   WindowCloseRequest(window::Id),
   // Window closed
   WindowCloseEvent(window::Id),
+  // Window resized
+  WindowResized((window::Id, iced::Size))
 }
