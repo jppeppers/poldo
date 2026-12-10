@@ -12,7 +12,7 @@ pub struct Preferences {
   pub text_size:   f32,
 
   // Implicate window preferences
-  pub fullscreen: bool,
+  pub maximized: bool,
   pub width: f32,
   pub height: f32,
   pub split_ratio: f32,
@@ -61,7 +61,7 @@ impl Default for Preferences {
       text_size:   14.0,
 
       // Implicate window preferences
-      fullscreen:  false,
+      maximized:   false,
       width:       800.0,
       height:      800.0,
       split_ratio: 0.25,

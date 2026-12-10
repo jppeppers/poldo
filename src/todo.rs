@@ -1,3 +1,4 @@
+use std::arch::x86_64::_mm_maskz_fixupimm_pd;
 use std::fs;
 
 use crate::views::NewListView;
@@ -169,10 +170,24 @@ impl Todo {
       Message::WindowResized((win_id, size)) => {
         if let Some(id) = app.main_window &&
           id == win_id {
+            let maximized_window_task = 
+              window::is_maximized(win_id).map(Message::WindowMaximized);
+
             app.preferences.width  = size.width;
             app.preferences.height = size.height;
             Preferences::write_preferences(&app.preferences);
+
+            Task::batch([
+              maximized_window_task
+            ])
+          } else {
+            Task::none()
           }
+      }
+
+      Message::WindowMaximized(maximized) => {
+        app.preferences.maximized = maximized;
+        Preferences::write_preferences(&app.preferences);
 
         Task::none()
       }
@@ -218,6 +233,7 @@ impl Todo {
 
     let win_settings = window::Settings {
       size,
+      maximized: preferences.maximized,
       ..Default::default()
     };
 
@@ -294,5 +310,7 @@ pub enum Message {
   // Window closed
   WindowCloseEvent(window::Id),
   // Window resized
-  WindowResized((window::Id, iced::Size))
+  WindowResized((window::Id, iced::Size)),
+  // Window maximized
+  WindowMaximized(bool)
 }
