@@ -125,7 +125,7 @@ impl SettingsView {
         column([
           text("Theme").into(),
           Self::theme_list(app),
-        ]).width(600).padding(10)
+        ]).width(Fill).padding(10)
       ).into()
 
     ]).into()

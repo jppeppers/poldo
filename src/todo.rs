@@ -106,6 +106,7 @@ impl Todo {
               window::Settings {
                 exit_on_close_request: false,
                 size: iced::Size { width: 800.0, height: 400.0 },
+                min_size: Some(iced::Size { width: 400.0, height: 200.0 }),
                 ..Default::default()
               };
 
@@ -168,21 +169,20 @@ impl Todo {
       }
 
       Message::WindowResized(win_id, size) => {
-        if let Some(id) = app.main_window &&
-          id == win_id {
-            let maximized_window_task = 
-              window::is_maximized(win_id).map(Message::WindowMaximized);
+        if let Some(id) = app.main_window && id == win_id {
+          let maximized_window_task = 
+            window::is_maximized(win_id).map(Message::WindowMaximized);
 
-            app.preferences.width  = size.width;
-            app.preferences.height = size.height;
-            Preferences::write_preferences(&app.preferences);
+          app.preferences.width  = size.width;
+          app.preferences.height = size.height;
+          Preferences::write_preferences(&app.preferences);
 
-            Task::batch([
-              maximized_window_task
-            ])
-          } else {
-            Task::none()
-          }
+          Task::batch([
+            maximized_window_task
+          ])
+        } else {
+          Task::none()
+        }
       }
 
       Message::WindowMaximized(maximized) => {
@@ -267,6 +267,7 @@ impl Todo {
       position: window::Position::Specific(
         iced::Point{x: preferences.point_x, y: preferences.point_y}
       ),
+      min_size: Some(iced::Size { width: 400.0, height: 300.0 }),
       ..Default::default()
     };
 
