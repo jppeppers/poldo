@@ -15,7 +15,7 @@ Because the internet needed another todo list.
   - ~~remember window sizing~~
   - ~~remember pane split ratio between sidebar and main content~~
   - implement settings window allowing users to change:
-    - theme
+    - ~~theme~~
     - font
     - font size
     - font weight
