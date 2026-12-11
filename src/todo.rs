@@ -5,6 +5,7 @@ use crate::list::List;
 use crate::views::ListView;
 
 use crate::preferences::Preferences;
+use crate::theme::TodoTheme;
 use crate::todo_pane::{TodoPane, TodoPaneId};
 use crate::views::SettingsView;
 
@@ -202,6 +203,13 @@ impl Todo {
         Task::none()
       }
 
+      Message::UpdateTheme(theme) => {
+        app.preferences.theme = theme;
+        Preferences::write_preferences(&app.preferences);
+
+        Task::none()
+      }
+
       Message::WindowEmpty => { Task::none() }
     }
   }
@@ -262,13 +270,11 @@ impl Todo {
       ..Default::default()
     };
 
-    println!("{:?}", win_settings);
-
     window::open(win_settings)
   }
 
-  pub fn theme(&self, _window_id: iced::window::Id) -> Theme {
-    Theme::GruvboxDark
+  pub fn theme(app: &Self, _window_id: iced::window::Id) -> Theme {
+    app.preferences.theme.iced_compatible_theme()
   }
 
   pub fn window_title(app: &Self, window_id: window::Id) -> String {
@@ -341,5 +347,7 @@ pub enum Message {
   // Window moved
   WindowMoved(window::Id, iced::Point),
   // Used to catch unmatched window events
-  WindowEmpty
+  WindowEmpty,
+  // Update the theme from settings
+  UpdateTheme(TodoTheme)
 }

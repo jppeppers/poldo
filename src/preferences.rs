@@ -3,6 +3,7 @@ use std::fs;
 use serde::{Deserialize, Serialize};
 
 use crate::Todo;
+use crate::theme::{TodoTheme, TodoThemeBrightness};
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Preferences {
@@ -10,6 +11,7 @@ pub struct Preferences {
   pub font_family: String,
   pub font_weight: FontWeight,
   pub text_size:   f32,
+  pub theme:       TodoTheme,
 
   // Implicate window preferences
   pub maximized: bool,
@@ -61,14 +63,15 @@ impl Default for Preferences {
       font_family: String::from("SansSerif"),
       font_weight: FontWeight::Medium,
       text_size:   14.0,
+      theme:       TodoTheme::Default(TodoThemeBrightness::Dark),
 
       // Implicate window preferences
       maximized:   false,
       width:       800.0,
-      height:      800.0,
+      height:      600.0,
       split_ratio: 0.25,
-      point_x:     0.0,
-      point_y:     0.0,
+      point_x:     200.0,
+      point_y:     200.0,
     }
   }
 }

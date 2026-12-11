@@ -1,6 +1,7 @@
 mod item;
 mod list;
 mod preferences;
+mod theme;
 mod todo_pane;
 mod todo;
 mod views;

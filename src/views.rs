@@ -1,11 +1,12 @@
 use crate::Todo;
+use crate::theme::{TodoTheme};
 use crate::todo_pane::TodoPaneId;
 use crate::todo::Message;
 
 // External
 use iced::{self, Element, Padding};
 use iced::widget::{
-  Container, Column, button, column, container, pane_grid, row, text
+  Container, Column, button, column, container, pane_grid, pick_list, row, text
 };
 use iced::Length::Fill;
 
@@ -108,19 +109,36 @@ impl NewListView {
   }
 }
 
+#[derive(PartialEq)]
 pub struct SettingsView {}
 
 impl SettingsView {
-  pub fn render(_app: &Todo) -> Element<'_, Message> {
+  pub fn render(app: &Todo) -> Element<'_, Message> {
     row([
-      column([
-        text("settings tabs").into()
-      ]).width(200).into(),
+      container(
+        column([
+          text("settings tabs").into()
+        ]).height(Fill).width(200)
+      ).style(container::bordered_box).into(),
 
-      column([
-        text("settings form").into()
-      ]).width(600).into()
+      container(
+        column([
+          text("Theme").into(),
+          Self::theme_list(app),
+        ]).width(600).padding(10)
+      ).into()
+
     ]).into()
+  }
+
+  fn theme_list(app: &Todo) -> Element<'static, Message> {
+    let options = TodoTheme::list();
+
+    pick_list(
+      options,
+      Some(app.preferences.theme),
+      Message::UpdateTheme
+    ).width(Fill).into()
   }
 }
 

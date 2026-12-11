@@ -22,9 +22,14 @@ Because the internet needed another todo list.
 - Let users create/edit/delete lists
 - Let users create/edit/delete items in lists
   - let items nest under other items (subitems)
+    - Nested lists can be collapsed/un-collapsed for easier viewing/reading
   - add due dates to items
+- Allow showing/hiding completed tasks
 - Add keyboard shortcuts/toggles
   - allow toggling sidebar
   - allow switching sidebar from left to right of app
 - User managed cloud backups (Google Drive, Dropbox, AWS, etc...)
+- Possibly workspaces? (similar to [Obsidian](https://obsidian.md/)'s vaults)
 - Possibly a mobile app
+  - Cloud syncing between both mobile and non-mobile devices
+- Notifications for upcoming/overdue tasks
