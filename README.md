@@ -33,3 +33,10 @@ Because the internet needed another todo list.
 - Possibly a mobile app
   - Cloud syncing between both mobile and non-mobile devices
 - Notifications for upcoming/overdue tasks
+
+---
+
+## Known Issues
+
+- We store a user's preferred font as a string on their "Preferences". When converting this to an &str to pass to iced::Font we have to leak that string. I'd love to find a way to then later manually free that memory later
+  - possibly create a pointer to that data, store the pointer on Todo, then when the font is changed clear the data at the pointer? Sounds ok in theory, but I don't know enough Rust yet to know how to do it in practice. 

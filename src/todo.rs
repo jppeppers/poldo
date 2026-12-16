@@ -21,7 +21,6 @@ pub struct Todo {
   pub new_list_window:   Option<window::Id>,
   pub panes:             Option<pane_grid::State<TodoPane>>,
   pub preferences:       Preferences,
-  pub selected_font_ref: Option<&'static str>,
   pub selected_list:     Option<List>,
   pub settings_window:   Option<window::Id>,
 }
@@ -106,7 +105,7 @@ impl Todo {
             let settings_win_settings = 
               window::Settings {
                 exit_on_close_request: false,
-                size: iced::Size { width: 800.0, height: 400.0 },
+                size: iced::Size { width: 600.0, height: 400.0 },
                 min_size: Some(iced::Size { width: 400.0, height: 200.0 }),
                 ..Default::default()
               };
@@ -225,6 +224,20 @@ impl Todo {
         Task::none()
       }
 
+      Message::IncrementTextSize => {
+        app.preferences.text_size += 1.0;
+        Preferences::write_preferences(&app.preferences);
+
+        Task::none()
+      }
+
+      Message::DecrementTextSize => {
+        app.preferences.text_size -= 1.0;
+        Preferences::write_preferences(&app.preferences);
+
+        Task::none()
+      }
+
       Message::WindowEmpty => { Task::none() }
     }
   }
@@ -314,10 +327,10 @@ impl Todo {
 
   pub fn settings() -> iced::Settings {
     iced::Settings {
-      default_font: iced::Font::with_name("MonaspiceRn Nerd Font"),
+      default_font:      iced::Font::with_name("MonaspiceRn Nerd Font"),
       default_text_size: iced::Pixels(14.0),
-      antialiasing: false,
-      vsync: false,
+      antialiasing:      false,
+      vsync:             false,
       ..Default::default()
     }
   }
@@ -339,6 +352,22 @@ impl Todo {
           }
         }
       }
+  }
+
+  pub fn preferred_font(&self) -> iced::Font {
+    // Hypothetically fills someones memory if someone spam changes fonts.
+    // Should find a way to free this later
+    let name: &'static str = self.preferences.font_family.clone().leak();
+
+    iced::Font {
+      family: iced::font::Family::Name(name),
+      weight: FontWeight::iced_compatible_weight(&self),
+      ..Default::default()
+    }
+  }
+
+  pub fn preferred_text_size(&self) -> iced::Pixels {
+    iced::Pixels(self.preferences.text_size)
   }
 }
 
@@ -369,5 +398,9 @@ pub enum Message {
   // Update font family from settings
   UpdateFontFamily(String),
   // Update font weight from settings
-  UpdateFontWeight(FontWeight)
+  UpdateFontWeight(FontWeight),
+  // Increment text size from settings
+  IncrementTextSize,
+  // Decrement text size from settings
+  DecrementTextSize,
 }

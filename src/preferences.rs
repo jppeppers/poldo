@@ -1,5 +1,4 @@
 use std::fs;
-use std::ops::Deref;
 
 use serde::{Deserialize, Serialize};
 
@@ -77,18 +76,6 @@ impl Default for Preferences {
   }
 }
 
-pub fn preferred_font(app: &Todo) -> iced::Font {
-  // Hypothetically fills someones memory if someone spam changes fonts.
-  // Should find a way to free this later
-  let name: &'static str = app.preferences.font_family.clone().leak();
-
-  iced::Font {
-    family: iced::font::Family::Name(name),
-    weight: FontWeight::iced_compatible_weight(app),
-    ..Default::default()
-  }
-}
-
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub enum FontWeight {
   Light,
@@ -115,7 +102,7 @@ impl FontWeight {
     ]
   }
 
-  fn iced_compatible_weight(app: &Todo) -> iced::font::Weight {
+  pub fn iced_compatible_weight(app: &Todo) -> iced::font::Weight {
     match app.preferences.font_weight {
       Self::Light => iced::font::Weight::Light,
       Self::Medium => iced::font::Weight::Medium,
