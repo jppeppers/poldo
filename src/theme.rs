@@ -53,8 +53,6 @@ impl std::fmt::Display for TodoTheme {
       Self::Oxocarbon => "Oxocarbon",
       Self::Ferra => "Ferra",
     })
-
-    
   }
 }
 

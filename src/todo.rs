@@ -4,7 +4,7 @@ use crate::views::NewListView;
 use crate::list::List;
 use crate::views::ListView;
 
-use crate::preferences::Preferences;
+use crate::preferences::{FontWeight, Preferences};
 use crate::theme::TodoTheme;
 use crate::todo_pane::{TodoPane, TodoPaneId};
 use crate::views::SettingsView;
@@ -16,13 +16,14 @@ use iced::window::{self};
 
 #[derive(Default)]
 pub struct Todo {
-  pub lists:           Vec<List>,
-  pub main_window:     Option<window::Id>,
-  pub new_list_window: Option<window::Id>,
-  pub panes:           Option<pane_grid::State<TodoPane>>,
-  pub preferences:     Preferences,
-  pub selected_list:   Option<List>,
-  pub settings_window: Option<window::Id>,
+  pub lists:             Vec<List>,
+  pub main_window:       Option<window::Id>,
+  pub new_list_window:   Option<window::Id>,
+  pub panes:             Option<pane_grid::State<TodoPane>>,
+  pub preferences:       Preferences,
+  pub selected_font_ref: Option<&'static str>,
+  pub selected_list:     Option<List>,
+  pub settings_window:   Option<window::Id>,
 }
 
 impl Todo {
@@ -210,6 +211,20 @@ impl Todo {
         Task::none()
       }
 
+      Message::UpdateFontFamily(font) => {
+        app.preferences.font_family = font;
+        Preferences::write_preferences(&app.preferences);
+
+        Task::none()
+      }
+
+      Message::UpdateFontWeight(font_weight) => {
+        app.preferences.font_weight = font_weight;
+        Preferences::write_preferences(&app.preferences);
+
+        Task::none()
+      }
+
       Message::WindowEmpty => { Task::none() }
     }
   }
@@ -350,5 +365,9 @@ pub enum Message {
   // Used to catch unmatched window events
   WindowEmpty,
   // Update the theme from settings
-  UpdateTheme(TodoTheme)
+  UpdateTheme(TodoTheme),
+  // Update font family from settings
+  UpdateFontFamily(String),
+  // Update font weight from settings
+  UpdateFontWeight(FontWeight)
 }
