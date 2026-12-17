@@ -2,7 +2,7 @@ use std::fs;
 
 use serde::{Deserialize, Serialize};
 
-use crate::Todo;
+use crate::{PREFERENCES_FILE, Todo};
 use crate::theme::{TodoTheme, TodoThemeBrightness};
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -24,11 +24,10 @@ pub struct Preferences {
 
 impl Preferences {
   pub fn read_or_create_preferences() -> Self {
-    let path = Self::preferences_path();
-
-    if let Ok(bool) = fs::exists(&path)
+    if let Ok(bool) = fs::exists(PREFERENCES_FILE)
       && bool 
-      && let Ok(preference_string) = fs::read_to_string(&path)
+      && let Ok(preference_string) = 
+        fs::read_to_string(PREFERENCES_FILE)
       && let Ok(obj) =
         serde_json::from_str::<Self>(&preference_string) {
           obj
@@ -43,16 +42,11 @@ impl Preferences {
 
   pub fn write_preferences(preferences: &Preferences) {
     Todo::persist_config_directory();
-    let path = Self::preferences_path();
 
     let _ = fs::write(
-      &path, 
+      PREFERENCES_FILE, 
       serde_json::to_string(preferences).unwrap()
     );
-  }
-
-  pub fn preferences_path() -> String {
-    String::from("./.poldo/preferences.json")
   }
 }
 

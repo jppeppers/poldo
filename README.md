@@ -11,14 +11,14 @@ Because the internet needed another todo list.
 
 ## Roadmap
 
-- Add user settings/preferences for gui
+- ~~Add user settings/preferences for gui~~
   - ~~remember window sizing~~
   - ~~remember pane split ratio between sidebar and main content~~
-  - implement settings window allowing users to change:
+  - ~~implement settings window allowing users to change:~~
     - ~~theme~~
-    - font
-    - font size
-    - font weight
+    - ~~font~~
+    - ~~font size~~
+    - ~~font weight~~
 - Let users create/edit/delete lists
 - Let users create/edit/delete items in lists
   - let items nest under other items (subitems)

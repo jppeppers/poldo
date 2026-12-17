@@ -1,5 +1,6 @@
 use std::fs;
 
+use crate::PREFERENCES_DIR;
 use crate::views::NewListView;
 use crate::list::List;
 use crate::views::ListView;
@@ -336,11 +337,10 @@ impl Todo {
   }
 
   pub fn persist_config_directory() {
-    let path = String::from("./.poldo/");
-
-    if let Ok(bool) = fs::exists(&path) 
+    if let Ok(bool) = fs::exists(PREFERENCES_DIR) 
       && !bool {
-        let dir_created = fs::create_dir(&path);
+        let dir_created = 
+          fs::create_dir(PREFERENCES_DIR);
 
         match dir_created {
           Ok(_) => {}

@@ -8,6 +8,9 @@ mod views;
 
 use todo::Todo;
 
+static PREFERENCES_DIR:&'static str = "./.poldo/";
+static PREFERENCES_FILE:&'static str = "./.poldo/preferences.json";
+
 fn main() -> iced::Result {
   iced::daemon(
     Todo::boot,
